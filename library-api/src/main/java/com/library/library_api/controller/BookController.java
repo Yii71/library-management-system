@@ -3,7 +3,10 @@ package com.library.library_api.controller;
 import com.library.library_api.entity.Book;
 import com.library.library_api.service.BookService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,8 +15,11 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookController {
 
-    @Autowired
-    private BookService bookService;
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
 
     // 1. 查询所有图书（GET）
     @GetMapping
@@ -23,21 +29,24 @@ public class BookController {
 
     // 2. 新增图书（POST）
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Book addBook(@Valid @RequestBody Book book) {
         return bookService.addBook(book);
     }
 
     // 3. 根据 ID 删除图书（DELETE）
     @DeleteMapping("/{id}")
-    public String deleteBook(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteBook(@PathVariable Integer id) {
         bookService.deleteBook(id);
-        return "删除成功！";
+        return ResponseEntity.noContent().build();
     }
 
     // 4. 更新库存（PUT）
     @PutMapping("/{id}/stock")
-    public String updateStock(@PathVariable Integer id, @RequestParam Integer stock) {
+    public ResponseEntity<Void> updateStock(
+            @PathVariable Integer id,
+            @RequestParam @NotNull @Min(value = 0, message = "库存不能为负数") Integer stock) {
         bookService.updateStock(id, stock);
-        return "库存更新成功！";
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,17 +1,22 @@
 package com.library.library_api.entity;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class Book {
     private Integer id;
 
-    @NotNull(message = "书名不能为空")
+    @NotBlank(message = "书名不能为空")
+    @Size(max = 255, message = "书名不能超过255个字符")
     private String title;
 
-    @NotNull(message = "作者不能为空")
+    @NotBlank(message = "作者不能为空")
+    @Size(max = 100, message = "作者不能超过100个字符")
     private String author;
 
+    @NotNull(message = "库存不能为空")
     @Min(value = 0, message = "库存不能为负数")
     private Integer stock;
 
